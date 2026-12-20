@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "NightContract reference directory (controlled test application)",
-    "version": "compatible"
+    "version": "renamed"
   },
   "paths": {
     "/api/profile": {
@@ -17,13 +17,13 @@
                   "type": "object",
                   "required": [
                     "id",
-                    "name"
+                    "displayName"
                   ],
                   "properties": {
                     "id": {
                       "type": "string"
                     },
-                    "name": {
+                    "displayName": {
                       "type": "string"
                     }
                   }
