@@ -1,0 +1,50 @@
+name: Application checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Tests and LCOV coverage
+        run: |
+          mkdir -p coverage
+          node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.ts
+      - run: npm run build
+      - name: Select analysis owner
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        id: sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          ANALYSIS_MODE: ${{ vars.SONAR_ANALYSIS_MODE }}
+        run: |
+          if [ "$ANALYSIS_MODE" = "ci" ]; then
+            if [ -z "$SONAR_TOKEN" ]; then
+              echo 'CI analysis selected but SONAR_TOKEN is missing.' >&2
+              exit 1
+            fi
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Automatic analysis remains the analysis owner; CI scanner skipped.'
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: SonarQube CI analysis and assigned gate (only after disabling AutoScan)
+        if: steps.sonar.outputs.enabled == 'true'
+        uses: SonarSource/sonarqube-scan-action@v7
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: -Dsonar.qualitygate.wait=true

@@ -1,0 +1,21 @@
+{
+  "context": "Controlled reference reproduction, not runtime repair or qualification",
+  "baseline": {
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "truncated": false,
+    "stdout": "Welcome, NIGHT OPERATOR\n",
+    "stderr": "",
+    "durationMs": 143
+  },
+  "changed": {
+    "exitCode": 1,
+    "signal": null,
+    "timedOut": false,
+    "truncated": false,
+    "stdout": "",
+    "stderr": "Consumer requires response.name:string\n",
+    "durationMs": 128
+  }
+}

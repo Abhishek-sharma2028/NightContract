@@ -1,0 +1,82 @@
+[
+  {
+    "result": "core-build-resume-result.json",
+    "resultFileLastWriteUtc": "2026-12-20T18:32:03.8587950Z",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "reason": null,
+    "modelSteps": 26,
+    "tools": {
+      "calls": 26,
+      "successes": 20,
+      "errors": 0,
+      "denials": 1
+    },
+    "sandboxDegraded": false
+  },
+  {
+    "result": "omega-implementation-result.json",
+    "resultFileLastWriteUtc": "2026-12-20T18:27:36.1794331Z",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "status": "incomplete",
+    "reason": "step_limit",
+    "modelSteps": 16,
+    "tools": {
+      "calls": 15,
+      "successes": 15,
+      "errors": 0,
+      "denials": 0
+    },
+    "sandboxDegraded": false
+  },
+  {
+    "result": "omega-refine-result.json",
+    "resultFileLastWriteUtc": "2026-12-20T18:33:01.8717476Z",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "reason": null,
+    "modelSteps": 14,
+    "tools": {
+      "calls": 14,
+      "successes": 14,
+      "errors": 0,
+      "denials": 0
+    },
+    "sandboxDegraded": false
+  },
+  {
+    "result": "runtime-tirion-result.json",
+    "resultFileLastWriteUtc": "2026-12-20T18:29:37.6911375Z",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "status": "incomplete",
+    "reason": "step_limit",
+    "modelSteps": 14,
+    "tools": {
+      "calls": 31,
+      "successes": 31,
+      "errors": 0,
+      "denials": 0
+    },
+    "sandboxDegraded": false
+  },
+  {
+    "result": "runtime-fix-result.json",
+    "resultFileLastWriteUtc": "2026-12-20T18:32:38.5036357Z",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "reason": null,
+    "modelSteps": 8,
+    "tools": {
+      "calls": 12,
+      "successes": 11,
+      "errors": 0,
+      "denials": 1
+    },
+    "sandboxDegraded": false
+  }
+]

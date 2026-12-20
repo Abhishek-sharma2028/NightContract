@@ -1,0 +1,8 @@
+{
+  "repositories": [],
+  "pollIntervalMs": 60000,
+  "durationMs": 28800000,
+  "maxAttempts": 2,
+  "maxTasksPerPoll": 20,
+  "execution": null
+}

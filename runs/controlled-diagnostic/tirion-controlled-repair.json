@@ -1,0 +1,21 @@
+{
+  "context": "Controlled reference repair diagnostic",
+  "startedAt": "2026-12-20T18:33:15.999Z",
+  "completedAt": "2026-12-20T18:33:41.005Z",
+  "candidateSha": "37b39eea52dc63190e1d75d97239a0a44cd56227",
+  "result": {
+    "status": "completed",
+    "reason": "review-required",
+    "applied": false,
+    "reviewRequired": true,
+    "attempt": 1
+  },
+  "originalConsumerExitCode": 1,
+  "baselineExitCode": 0,
+  "repairedConsumerExitCode": 0,
+  "editedFiles": [
+    "src/server.ts"
+  ],
+  "working": "M src/server.ts",
+  "patch": "diff --git a/src/server.ts b/src/server.ts\nindex 4508b0f..e1446e4 100644\n--- a/src/server.ts\n+++ b/src/server.ts\n@@ -9,7 +9,7 @@ export function referenceServer(version: Version = 'compatible') {\n     if (url.pathname === '/openapi.json') { res.end(JSON.stringify(contract(version))); return; }\n     if (url.pathname !== '/api/profile' || version === 'removed') { res.writeHead(404).end(JSON.stringify({ error: 'Not found' })); return; }\n     if (version === 'required' && !url.searchParams.has('tenant')) { res.writeHead(400).end(JSON.stringify({ error: 'tenant required' })); return; }\n-    res.end(JSON.stringify(version === 'renamed' ? { id: 'p1', displayName: 'Night operator' } : { id: 'p1', name: version === 'typed' ? 42 : 'Night operator', ...(version === 'additive' ? { description: 'Directory profile' } : {}) }));\n+    res.end(JSON.stringify(version === 'renamed' ? { id: 'p1', name: 'Night operator', displayName: 'Night operator' } : { id: 'p1', name: version === 'typed' ? 42 : 'Night operator', ...(version === 'additive' ? { description: 'Directory profile' } : {}) }));\n   });\n }\n if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {\n"
+}

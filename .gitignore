@@ -12,3 +12,7 @@ coverage/
 playwright-report/
 test-results/
 runs/local/
+.test-state/
+.nightcontract-worktrees/
+apps/web/dist/
+nightcontract.operator.local.json

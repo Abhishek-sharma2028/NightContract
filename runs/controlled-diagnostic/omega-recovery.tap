@@ -1,0 +1,36 @@
+TAP version 13
+# (node:30240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SDK-only smoke: real checkpoints, stable output and terminal propagation (not qualification)
+ok 1 - SDK-only smoke: real checkpoints, stable output and terminal propagation (not qualification)
+  ---
+  duration_ms: 46.3088
+  type: 'test'
+  ...
+# Subtest: blocked outcomes stop later handlers; handler failures never yield successful domain output
+ok 2 - blocked outcomes stop later handlers; handler failures never yield successful domain output
+  ---
+  duration_ms: 24.0232
+  type: 'test'
+  ...
+# Subtest: scheduled SDK execution uses approved SHA cursors, rejects concurrent runners and explicitly resumes
+ok 3 - scheduled SDK execution uses approved SHA cursors, rejects concurrent runners and explicitly resumes
+  ---
+  duration_ms: 318.6801
+  type: 'test'
+  ...
+# Subtest: real process termination resumes same task after substantive completed specialist
+ok 4 - real process termination resumes same task after substantive completed specialist
+  ---
+  duration_ms: 6136.0822
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9819.5891

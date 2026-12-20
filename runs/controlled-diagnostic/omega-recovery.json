@@ -1,0 +1,8 @@
+{
+  "startedAt": "2026-12-20T18:34:28.9354817Z",
+  "finishedAt": "2026-12-20T18:34:38.8055495Z",
+  "exitCode": 0,
+  "suite": "tests/omega-workflow.test.ts",
+  "evidence": "omega-recovery.tap",
+  "qualificationRun": false
+}

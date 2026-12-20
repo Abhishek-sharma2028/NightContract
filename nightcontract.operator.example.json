@@ -1,0 +1,8 @@
+{
+  "workflowId": "operator-selected-nightcontract",
+  "mode": "discovery",
+  "allowExternalWrites": false,
+  "initialCursors": {},
+  "approvals": [],
+  "runtime": null
+}
