@@ -24,6 +24,16 @@ export async function serve(store: Store) {
   app.get('/api/settings', async () => JSON.parse(readFileSync('nightcontract.config.json', 'utf8')) as unknown);
   app.get('/api/report.json', async () => morningReport(store));
   app.get('/api/report.md', async (_req, reply) => reply.type('text/markdown').send(reportMarkdown(morningReport(store))));
+  // Read-only export: the identity belongs in the JSON body, never the browser URL.
+  app.post<{ Body: unknown }>('/api/certificates/lookup', async (req, reply) => {
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length !== 1 ||
+      !('id' in body) || typeof body.id !== 'string' || body.id.length !== 64 || !/^[a-f0-9]{64}$/.test(body.id)) {
+      return reply.code(400).send({ error: 'Invalid certificate lookup' });
+    }
+    if (!store.get(body.id)) return reply.code(404).send({ error: 'Task not found' });
+    return certificate(store, body.id);
+  });
   app.get<{ Params: { id: string } }>('/api/certificates/:id', async (req, reply) => {
     if (!/^[a-f0-9]{64}$/.test(req.params.id) || !store.get(req.params.id)) return reply.code(404).send({ error: 'Task not found' });
     return certificate(store, req.params.id);

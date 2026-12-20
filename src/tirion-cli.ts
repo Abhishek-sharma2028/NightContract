@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
-import { realpathSync, statSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { mkdtempSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative } from 'node:path';
 import { inside, sha } from './security.ts';
 import type { RepairRequest } from './repair.ts';
 
@@ -11,6 +11,7 @@ import type { RepairRequest } from './repair.ts';
 export type TirionCliOptions = {
   executable: string;
   authorizedWorkspaceRoot: string;
+  /** Required for private invocation scratch as well as authenticated provider configuration. */
   trustedHome?: string;
   /** Saved profile/model identifiers selected by the operator, never task or repository text. */
   buildProviderProfile?: string;
@@ -105,14 +106,11 @@ function directory(path: string): string {
 /** Narrow environment: no inherited provider tokens, proxy, Git, Node loader or trust overrides.
  * trustedHome is an operator-reviewed provider configuration/store; we never open auth files.
  */
-function environment(home?: string): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { SystemRoot: process.env.SystemRoot, WINDIR: process.env.WINDIR,
+function environment(home: string, scratch: string): NodeJS.ProcessEnv {
+  return { SystemRoot: process.env.SystemRoot, WINDIR: process.env.WINDIR,
     GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1',
-    GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' };
-  // Suppress Node's Windows TEMP fallback without inheriting public scratch paths.
-  if (process.platform === 'win32') Object.assign(env, { TEMP: '', TMP: '', TMPDIR: '' });
-  if (home) env.TIRION_HOME = directory(home);
-  return env;
+    GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
+    TIRION_HOME: home, TEMP: scratch, TMP: scratch, TMPDIR: scratch };
 }
 
 async function run(executable: string, args: string[], cwd: string, env: NodeJS.ProcessEnv,
@@ -178,7 +176,7 @@ export async function repairWithTirionCli(request: RepairRequest, options: Tirio
   const result = (status: TirionRepairResult['status'], reason: TirionRepairResult['reason']): TirionRepairResult =>
     ({ status, reason, applied: false, reviewRequired: true, attempt: integer(options.attempt, 1, 3) ? options.attempt : 0 });
   if (signal?.aborted) return result('cancelled', 'cancelled');
-  let executable: string, cwd: string, env: NodeJS.ProcessEnv, args: string[], input: string;
+  let executable: string, cwd: string, home: string, args: string[], input: string;
   try {
     sha(request.candidateSha);
     if (!/^[a-f0-9]{64}$/.test(request.taskId) || !integer(request.maxAttempts, 1, 3)
@@ -191,22 +189,42 @@ export async function repairWithTirionCli(request: RepairRequest, options: Tirio
     if (!isAbsolute(options.executable)) throw new Error('Absolute executable required');
     executable = realpathSync(options.executable);
     if (!statSync(executable).isFile() || /\.(?:cmd|bat|ps1|sh)$/i.test(executable)) throw new Error('Native executable required');
-    cwd = inside(directory(options.authorizedWorkspaceRoot), directory(request.workspace));
-    env = environment(options.trustedHome);
+    const root = directory(options.authorizedWorkspaceRoot);
+    cwd = inside(root, directory(request.workspace));
+    if (!options.trustedHome) throw new Error('Trusted home required');
+    home = directory(options.trustedHome);
+    const homeRelative = relative(root, home);
+    if (homeRelative === '' || (!isAbsolute(homeRelative) && homeRelative !== '..'
+      && !homeRelative.startsWith('..\\') && !homeRelative.startsWith('../'))) throw new Error('Trusted home inside workspace');
     input = JSON.stringify({ protocol: 'nightcontract-tirion-compatibility-v1', operation: 'restore-authorized-api-compatibility',
       instructions, taskId: request.taskId, candidateSha: request.candidateSha,
       untrustedFailureEvidence: request.failureEvidence });
     if (Buffer.byteLength(input) > 65536) throw new Error('Task too large');
   } catch { return result('blocked', 'invalid-request'); }
+  let scratch: string | undefined;
+  let outcome = result('failed', 'execution-failed');
   try {
+    // mkdtemp creates a unique private directory (0700 on POSIX; trusted-home ACLs on Windows).
+    // Never consult OS temp settings or place invocation scratch in the target workspace.
+    scratch = mkdtempSync(join(home, 'nightcontract-repair-'));
+    const env = environment(home, scratch);
     const doctor = await run(executable, ['doctor', '--only', 'sandbox', '--json', '--no-update-check', '--no-repo-profile'],
       cwd, env, 30000, '', signal);
-    if (signal?.aborted) return result('cancelled', 'cancelled');
-    if (doctor.failed || !verifiedSandbox(doctor.stdout, doctor.exitCode)) return result('blocked', 'sandbox-unverified');
-    const execution = await run(executable, args, cwd, env, options.timeoutSeconds * 1000 + 5000, input, signal);
-    if (signal?.aborted) return result('cancelled', 'cancelled');
-    if (execution.failed || execution.exitCode !== 0) return result('failed', 'execution-failed');
-    return validTirionOutcome(execution.stdout, execution.exitCode)
-      ? result('completed', 'review-required') : result('failed', 'invalid-result');
-  } catch { return result('failed', 'execution-failed'); }
+    if (signal?.aborted) outcome = result('cancelled', 'cancelled');
+    else if (doctor.failed || !verifiedSandbox(doctor.stdout, doctor.exitCode)) outcome = result('blocked', 'sandbox-unverified');
+    else {
+      const execution = await run(executable, args, cwd, env, options.timeoutSeconds * 1000 + 5000, input, signal);
+      if (signal?.aborted) outcome = result('cancelled', 'cancelled');
+      else if (execution.failed || execution.exitCode !== 0) outcome = result('failed', 'execution-failed');
+      else outcome = validTirionOutcome(execution.stdout, execution.exitCode)
+        ? result('completed', 'review-required') : result('failed', 'invalid-result');
+    }
+  } catch { outcome = result('failed', 'execution-failed'); }
+  finally {
+    if (scratch) {
+      try { rmSync(scratch, { recursive: true, force: true, maxRetries: 3 }); }
+      catch { outcome = result('failed', 'execution-failed'); }
+    }
+  }
+  return outcome;
 }

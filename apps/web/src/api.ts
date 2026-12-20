@@ -1,4 +1,4 @@
-/** Only persisted task identities may be interpolated into certificate URLs. */
+/** Certificate identities are validated and sent only in the lookup body. */
 declare const certificateIdBrand: unique symbol;
 export type CertificateId = string & { readonly [certificateIdBrand]: true };
 export function certificateId(value: unknown): CertificateId {
@@ -25,7 +25,11 @@ export async function readJsonReport(token: string): Promise<Response> {
   return checked(await fetch('/api/report.json', options(token)));
 }
 export async function readCertificate(token: string, id: CertificateId): Promise<Response> {
-  // Revalidate for JavaScript callers and stale/untrusted persisted state before constructing any URL.
+  // Revalidate JavaScript callers and persisted state before any network access.
   const validated = certificateId(id);
-  return checked(await fetch(`/api/certificates/${validated}`, options(token)));
+  return checked(await fetch('/api/certificates/lookup', {
+    ...options(token), method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: validated })
+  }));
 }
