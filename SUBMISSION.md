@@ -17,7 +17,7 @@ The planned architecture routes work through Contract Sentinel, Impact Investiga
 - [x] Substantive application code authored by Tirion; development receipts saved under `runs/controlled-diagnostic/tirion-development.json`.
 - [x] Working application and startup command; independent dashboard Playwright smoke at 390px included authenticated navigation and downloads.
 - [x] Licensed repository with a README, setup instructions, and AI tool disclosure.
-- [ ] Passing required SonarQube quality gate on the published application revision of `main`.
+- [x] The unchanged Sonar way gate passed on application revision `9c4290d` with 80.8% new-code coverage. [GitHub Actions evidence](https://github.com/Abhishek-sharma2028/NightContract/actions/runs/50692607303).
 - [ ] End-to-end contract regression, Tirion repair, revision-specific verification, and GitHub pull-request evidence.
 - [x] Application test and detection-only evaluation results: 30 passing tests before the latest wiring; latest-wiring verification remains pending.
 - [x] Real SDK worker termination and same-task checkpoint recovery evidence (deterministic integration, not qualification).
@@ -25,7 +25,7 @@ The planned architecture routes work through Contract Sentinel, Impact Investiga
 - [ ] Actual Morning Report, Repair Certificate, and dashboard screenshots.
 - [ ] Demo video and sponsor feedback based on verified execution.
 
-The earlier Omega and Tirion smoke checks concern setup. Separate independent controlled artifacts now establish an actual isolated Tirion reference repair and SDK worker kill/resume; neither establishes the complete external repair pipeline. SonarQube returned no gate result for the docs-only scan, and the required application gate remains pending. Codex performed setup, reference checks and orchestration; Tirion authored substantive application implementation using the configured OpenAI Codex model provider.
+The earlier Omega and Tirion smoke checks concern setup. Separate independent controlled artifacts now establish an actual isolated Tirion reference repair and SDK worker kill/resume; neither establishes the complete external repair pipeline. SonarQube independently confirmed the assigned gate passed on application revision `9c4290d`. Codex performed setup, reference checks and orchestration; Tirion authored substantive application implementation using the configured OpenAI Codex model provider.
 
 ## Current implementation handover
 
@@ -40,15 +40,15 @@ Independent proof under [`runs/controlled-diagnostic`](runs/controlled-diagnosti
 - `tirion-controlled-repair.json`: separate actual isolated Tirion reference repair, with baseline exit 0, original incompatible consumer exit 1, repaired consumer exit 0 and an actual `src/server.ts` compatibility patch. The adapter returned completed/review-required with `applied: false`; this is not a published PR or independently gate-verified external candidate.
 - `omega-recovery.json` / `.tap`: four passing SDK integration tests, including actual worker termination and restart on the same task/checkpoint without repeating the completed specialist. Test handlers/mocked external reads make this deterministic SDK proof, not live sponsor-model repair or six-hour qualification.
 
-GitHub Sonar CI is configured in the existing workflow: tests generate `coverage/lcov.info`, which `sonar-project.properties` imports. The scanner and assigned-gate wait run only with `SONAR_ANALYSIS_MODE=ci` and `SONAR_TOKEN`, after automatic analysis is disabled; otherwise automatic analysis remains the owner. Configuration does not establish a successful CI analysis or required gate. CI configuration was not changed here.
+GitHub Sonar CI is configured in the existing workflow: tests generate `coverage/lcov.info`, which `sonar-project.properties` imports. The scanner and assigned-gate wait run only with `SONAR_ANALYSIS_MODE=ci` and `SONAR_TOKEN`, after automatic analysis is disabled; otherwise automatic analysis remains the owner. GitHub Actions successfully uploaded LCOV and verified the assigned gate on `9c4290d`.
 
-**Pending:** independent checks of the latest runtime wiring and added focused tests; production launcher/effective isolation validation; full external contract regression → Tirion repair → six independent checks → exact-revision Sonar analysis → draft PR evidence; passing required application quality gate on published `main`; and an unattended six-hour qualification with timestamped logs. External writes remain operator-controlled, with no PR, push or live resource change in this editing session. See `docs/LIVE_PIPELINE.md` for the launcher/configuration contract; its older verification baseline predates the results summarized here.
+**Pending:** production launcher and effective isolation validation; full external contract regression → Tirion repair → six independent checks → exact-revision Sonar analysis → draft PR evidence; and an unattended six-hour qualification with timestamped logs. External writes remain operator-controlled, with no PR, push or live resource change in this editing session. See `docs/LIVE_PIPELINE.md` for the launcher/configuration contract; its older verification baseline predates the results summarized here.
 
 Morning Report: the saved controlled diagnostic JSON/Markdown report exists, but no successful overnight report or fully verified external Repair Certificate exists. Evaluation measured 6/6 labeled detection cases correctly and 0/2 compatible false positives, with narrow limitations in `docs/EVALUATION.md`; full-pipeline metrics remain null. A controlled-diagnostic screenshot exists at `docs/screenshots/controlled-diagnostic.png`; final demo screenshots, three-minute recording and public qualification evidence remain pending. Official rules were not rechecked here. No claim of eligibility or judging score is made.
 
 ## Demo outline
 
-Independent verification passed 37 tests, TypeScript, ESLint, and the production dashboard build. The [controlled GitHub discovery report](runs/controlled-github-discovery/report-23894633-7a1f-42fb-81c8-f3150f405f7f.md) records one real repository check and two findings from the deliberately changed reference contract. The controlled workflow paused at contract analysis because an isolated test launcher was unavailable.
+Independent verification passed 66 tests, TypeScript, ESLint, and the production dashboard build. The [controlled GitHub discovery report](runs/controlled-github-discovery/report-23894633-7a1f-42fb-81c8-f3150f405f7f.md) records one real repository check and two findings from the deliberately changed reference contract. The controlled workflow paused at contract analysis because an isolated test launcher was unavailable.
 
 | Time | Show on screen |
 | --- | --- |
