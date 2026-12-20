@@ -107,9 +107,10 @@ function directory(path: string): string {
  */
 function environment(home?: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { SystemRoot: process.env.SystemRoot, WINDIR: process.env.WINDIR,
-    TEMP: process.env.TEMP, TMP: process.env.TMP, TMPDIR: process.env.TMPDIR,
     GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1',
     GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' };
+  // Suppress Node's Windows TEMP fallback without inheriting public scratch paths.
+  if (process.platform === 'win32') Object.assign(env, { TEMP: '', TMP: '', TMPDIR: '' });
   if (home) env.TIRION_HOME = directory(home);
   return env;
 }

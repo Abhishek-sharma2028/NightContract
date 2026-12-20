@@ -32,11 +32,13 @@ npm run reference                  # real controlled API, port 4320
 npm run reference -- renamed       # deliberately incompatible reference mode
 npm run evaluate                   # labeled comparator evaluation, no fabricated repair rates
 npm run doctor
-npm run diagnostic                # SQLite/local reproduction; NOT Omega or qualification
+npm run diagnostic -- --operator nightcontract.operator.local.json # Local reproduction; requires runtime.gitExecutable; NOT qualification
 npm run shift:status
 npm run report:generate
 npm run verify:run                 # fails honestly without qualification evidence
 ```
+
+`diagnostic` requires a private operator configuration with an operator-owned absolute native `runtime.gitExecutable`. It records the actual checkout HEAD as provenance for both controlled contract snapshots, not invented fixture Git revisions. It does not resolve Git through PATH.
 
 `shift:start -- --operator nightcontract.operator.local.json` uses explicitly approved immutable GitHub comparisons. Discovery mode is a bounded, read-only Omega diagnostic in its own store; repair mode invokes the real durable scheduler and requires configured effective isolation. Resume requires the exact operator file and `--run <id>`. External writes default off. `shift:stop` records a graceful stop request, not a kill receipt. No live external writes were performed in this development session.
 

@@ -8,8 +8,10 @@ export async function execute(command: Command, options: { cwd: string; timeoutM
   const start = Date.now();
   return new Promise((resolve, reject) => {
     // No inherited provider tokens, SSH agent, user profile, or shell. OS isolation is the launcher's responsibility.
-    const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP,
+    const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot,
       GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' };
+    // Node copies Windows TEMP from the parent when omitted, even with an explicit env.
+    if (process.platform === 'win32') Object.assign(env, { TEMP: '', TMP: '', TMPDIR: '' });
     const child = spawn(command.executable, command.args, { cwd: options.cwd, env, shell: false, windowsHide: true, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '', stderr = '', bytes = 0, timedOut = false, truncated = false;
     const killTree = () => {

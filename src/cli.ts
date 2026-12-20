@@ -3,7 +3,7 @@ import { policySchema } from './policy.ts';
 import { loadOperator, comparisonApproved, validateOperatorPolicy } from './operator.ts';
 import { privateDirectory } from './isolated-runtime.ts';
 import { resolve, relative, isAbsolute } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { diagnosticRevision } from './diagnostic.ts';
 import { Store } from './store.ts';
 import { exportReport, verifyRun } from './reports.ts';
 import { contract } from '../reference/contracts.ts';
@@ -35,7 +35,9 @@ try {
     const run = store.runs()[0]; const result = run ? verifyRun(store, run.id) : { valid: false, reasons: ['No run recorded'] };
     console.log(JSON.stringify(result, null, 2)); if (!result.valid) process.exitCode = 1;
   } else if (command === 'diagnostic') {
-    const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 5000 }).trim();
+    // The operator selects the trusted native Git binary; never resolve it through PATH.
+    if (process.argv.length !== 5 || process.argv[3] !== '--operator') throw new Error('Use diagnostic --operator <private-config> with an absolute trusted Git executable');
+    const revision = diagnosticRevision(loadOperator(process.argv[4]!));
     const run = store.createRun();
     const task = store.discover({ repository: 'authorized/reference', baseSha: revision, candidateSha: revision, before: contract(), after: contract('renamed') });
     store.event(run, task, 'diagnostic', 'DISCOVERED', 'controlled-reference-start', 'not-qualification');

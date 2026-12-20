@@ -1,5 +1,4 @@
 import { sha } from './security.ts';
-import { createHash } from 'node:crypto';
 import { object } from './contracts.ts';
 import type { Gate } from './quality.ts';
 export class HttpFailure extends Error { status: number; constructor(status: number) { super(`Remote HTTP ${status}`); this.status = status; } }
@@ -16,6 +15,12 @@ async function jsonRequest(url: URL, headers: Record<string, string>, init: Requ
   let size = 0; const chunks: Uint8Array[] = [];
   while (true) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > 4 * 1024 * 1024) { await reader.cancel(); throw new Error('Remote response exceeds 4MB limit'); } chunks.push(value); }
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
+}
+function blobBytes(data: Record<string, unknown>): Buffer {
+  if (data.encoding !== 'base64' || typeof data.content !== 'string') throw new Error('Expected base64 GitHub blob content');
+  const encoded = data.content.replaceAll(/[\r\n]/g, ''), bytes = Buffer.from(encoded, 'base64');
+  if (bytes.toString('base64') !== encoded || !Number.isSafeInteger(data.size) || data.size !== bytes.length) throw new Error('Invalid GitHub blob content or size');
+  return bytes;
 }
 export type CandidateSource = { path: string; content: string; mode: '100644' | '100755' };
 export type CandidateCommit = { revision: string; tree: string; parent: string; message: string; author: { name: string; email: string; date: string }; committer: { name: string; email: string; date: string } };
@@ -35,11 +40,18 @@ export class GitHub {
     if (!/^[\w./-]+$/.test(path) || path.startsWith('/') || path.split('/').some(p => p === '..' || p === '.')) throw new Error('Invalid source path');
     const data = object(await this.request(repository, `contents/${path}?ref=${revision}`));
     if (data.type !== 'file' || data.encoding !== 'base64' || typeof data.content !== 'string' || typeof data.sha !== 'string') throw new Error('Expected immutable file content');
-    const bytes = Buffer.from(data.content, 'base64'), blobSha = sha(data.sha);
-    if (createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex') !== blobSha) throw new Error('GitHub content does not match immutable blob identity');
+    const bytes = blobBytes(data), blobSha = sha(data.sha);
+    await this.verifyBlob(repository, blobSha, bytes);
     const content = bytes.toString('utf8');
     if (!Buffer.from(content).equals(bytes)) throw new Error('Expected UTF-8 source');
     return { content, blobSha };
+  }
+  private async verifyBlob(repository: string, identity: string, bytes: Buffer): Promise<void> {
+    // Both requests use authenticated HTTPS with redirects refused. Trust GitHub's Git identity
+    // mapping, not SHA-1 as a collision-resistant digest: require the requested identity AND
+    // exact bytes from the Git Blobs endpoint. This is not independent verification of GitHub.
+    const blob = object(await this.request(repository, `git/blobs/${sha(identity)}`));
+    if (blob.sha !== identity || !blobBytes(blob).equals(bytes)) throw new Error('GitHub content does not match immutable blob identity');
   }
   async contract(repository: string, path: string, revision: string): Promise<unknown> {
     if (!path.endsWith('.json')) throw new Error('Expected JSON contract');
@@ -57,7 +69,9 @@ export class GitHub {
       const treeEntries = [];
       for (const file of files) {
         const blob = object(await this.request(repository, 'git/blobs', { method: 'POST', body: JSON.stringify({ content: Buffer.from(file.content).toString('base64'), encoding: 'base64' }) }));
-        treeEntries.push({ path: file.path, mode: file.mode, type: 'blob', sha: sha(String(blob.sha)) });
+        const identity = sha(typeof blob.sha === 'string' ? blob.sha : '');
+        await this.verifyBlob(repository, identity, Buffer.from(file.content));
+        treeEntries.push({ path: file.path, mode: file.mode, type: 'blob', sha: identity });
       }
       const tree = object(await this.request(repository, 'git/trees', { method: 'POST', body: JSON.stringify({ base_tree: sha(String(object(parent.tree).sha)), tree: treeEntries }) }));
       if (tree.sha !== commit.tree) throw new Error('Published tree differs from the independently tested tree');
